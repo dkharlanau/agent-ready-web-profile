@@ -55,8 +55,11 @@ for (const rule of registry.rules) {
 const unique = new Map();
 for (const item of sourceRecords) {
   const existing = unique.get(item.url);
-  if (existing) existing.ruleIds.push(item.ruleId);
-  else unique.set(item.url, { url: item.url, reviewedAt: item.reviewedAt, ruleIds: [item.ruleId] });
+  if (existing) {
+    existing.ruleIds.push(item.ruleId);
+    // A shared URL stays stale until each rule using it has been reviewed.
+    if (item.reviewedAt < existing.reviewedAt) existing.reviewedAt = item.reviewedAt;
+  } else unique.set(item.url, { url: item.url, reviewedAt: item.reviewedAt, ruleIds: [item.ruleId] });
 }
 
 const results = [];
